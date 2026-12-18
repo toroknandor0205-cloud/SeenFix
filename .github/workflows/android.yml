@@ -24,35 +24,34 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Setup Android SDK path
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME" >> $GITHUB_ENV
+          echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT" >> $GITHUB_ENV
+          # GitHub-hosted runners already include Android SDK
+          ls -la $ANDROID_HOME || ls -la /usr/local/lib/android/sdk || true
+          echo "sdk.dir=${ANDROID_HOME:-/usr/local/lib/android/sdk}" > local.properties
+          cat local.properties
 
-      - name: Create local.properties
-        run: echo "sdk.dir=$ANDROID_SDK_ROOT" > local.properties
+      - name: Accept Android licenses
+        run: |
+          yes | ${ANDROID_HOME:-/usr/local/lib/android/sdk}/cmdline-tools/latest/bin/sdkmanager --licenses || \
+          yes | ${ANDROID_HOME:-/usr/local/lib/android/sdk}/cmdline-tools/16.0/bin/sdkmanager --licenses || \
+          true
 
       - name: Make gradlew executable
         run: chmod +x gradlew || true
 
-      - name: Bootstrap Gradle wrapper if needed
+      - name: Bootstrap Gradle wrapper if jar missing
         run: |
           if [ ! -f gradle/wrapper/gradle-wrapper.jar ]; then
-            echo "gradle-wrapper.jar missing — generating wrapper with system Gradle"
-            # Install gradle via SDKMAN-style or apt fallback
+            echo "gradle-wrapper.jar missing — installing gradle and generating wrapper"
             sudo apt-get update -qq
-            sudo apt-get install -y -qq gradle || true
-            if command -v gradle >/dev/null 2>&1; then
-              gradle wrapper --gradle-version 8.9
-              chmod +x gradlew
-            else
-              echo "Could not install gradle; attempting direct download of wrapper jar"
-              mkdir -p gradle/wrapper
-              curl -sL -o gradle/wrapper/gradle-wrapper.jar \
-                https://raw.githubusercontent.com/gradle/gradle/v8.9.0/gradle/wrapper/gradle-wrapper.jar \
-                || curl -sL -o gradle/wrapper/gradle-wrapper.jar \
-                https://github.com/gradle/gradle/raw/v8.9.0/gradle/wrapper/gradle-wrapper.jar
-              chmod +x gradlew
-            fi
+            sudo apt-get install -y -qq gradle
+            gradle wrapper --gradle-version 8.9
+            chmod +x gradlew
           fi
+          ls -la gradlew gradle/wrapper/ || true
 
       - name: Build debug APK
         run: ./gradlew assembleDebug --stacktrace --no-daemon
