@@ -21,35 +21,44 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Grant execute permission for gradlew
-        run: chmod +x gradlew || true
-
-      - name: Cache Gradle
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
-          restore-keys: |
-            ${{ runner.os }}-gradle-
-
-      - name: Create local.properties (SDK path)
+      - name: Create local.properties
         run: echo "sdk.dir=$ANDROID_SDK_ROOT" > local.properties
 
-      - name: Build debug APK
+      - name: Make gradlew executable
+        run: chmod +x gradlew || true
+
+      - name: Bootstrap Gradle wrapper if needed
         run: |
-          if [ -f "./gradlew" ]; then
-            ./gradlew assembleDebug --stacktrace
-          else
-            # Bootstrap Gradle wrapper if missing (first run safety)
-            gradle wrapper --gradle-version 8.9
-            chmod +x gradlew
-            ./gradlew assembleDebug --stacktrace
+          if [ ! -f gradle/wrapper/gradle-wrapper.jar ]; then
+            echo "gradle-wrapper.jar missing — generating wrapper with system Gradle"
+            # Install gradle via SDKMAN-style or apt fallback
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq gradle || true
+            if command -v gradle >/dev/null 2>&1; then
+              gradle wrapper --gradle-version 8.9
+              chmod +x gradlew
+            else
+              echo "Could not install gradle; attempting direct download of wrapper jar"
+              mkdir -p gradle/wrapper
+              curl -sL -o gradle/wrapper/gradle-wrapper.jar \
+                https://raw.githubusercontent.com/gradle/gradle/v8.9.0/gradle/wrapper/gradle-wrapper.jar \
+                || curl -sL -o gradle/wrapper/gradle-wrapper.jar \
+                https://github.com/gradle/gradle/raw/v8.9.0/gradle/wrapper/gradle-wrapper.jar
+              chmod +x gradlew
+            fi
           fi
+
+      - name: Build debug APK
+        run: ./gradlew assembleDebug --stacktrace --no-daemon
+
+      - name: List APK outputs
+        run: find app/build/outputs -name "*.apk" -ls || true
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
