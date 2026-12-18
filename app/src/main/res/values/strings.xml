@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SeenFix</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_live">Live</string>
+    <string name="nav_history">History</string>
+    <string name="nav_profile">Profile</string>
+    <string name="start_live_analysis">Start Live Analysis</string>
+    <string name="welcome_title">SeenFix</string>
+    <string name="welcome_subtitle">AI communication analysis</string>
+</resources>

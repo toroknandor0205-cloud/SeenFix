@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="background">#0B0D12</color>
+    <color name="secondary_background">#121620</color>
+    <color name="card">#191F2B</color>
+    <color name="primary_text">#F5F7FA</color>
+    <color name="secondary_text">#929BAA</color>
+    <color name="accent">#7C83FF</color>
+    <color name="brilliant">#B88AFF</color>
+    <color name="great">#42C98A</color>
+    <color name="best">#65B7FF</color>
+    <color name="excellent">#7C83FF</color>
+    <color name="good">#8CBAA0</color>
+    <color name="book">#929BAA</color>
+    <color name="inaccuracy">#E7BD62</color>
+    <color name="mistake">#E99457</color>
+    <color name="blunder">#EF6464</color>
+</resources>
