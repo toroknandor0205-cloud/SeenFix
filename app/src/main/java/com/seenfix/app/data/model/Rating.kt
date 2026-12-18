@@ -11,24 +11,21 @@ import com.seenfix.app.ui.theme.Great
 import com.seenfix.app.ui.theme.Inaccuracy
 import com.seenfix.app.ui.theme.Mistake
 
-/**
- * Chess-inspired communication rating classifications.
- * Core domain model for SeenFix analysis results.
- */
 enum class Rating(
     val displayName: String,
     val color: Color,
-    val scoreRange: IntRange
+    val scoreRange: IntRange,
+    val shortLabel: String
 ) {
-    BRILLIANT("Brilliant!!", Brilliant, 95..100),
-    GREAT("Great!", Great, 85..94),
-    BEST("Best", Best, 78..84),
-    EXCELLENT("Excellent", Excellent, 70..77),
-    GOOD("Good", Good, 55..69),
-    BOOK("Book", Book, 45..54),
-    INACCURACY("Inaccuracy", Inaccuracy, 30..44),
-    MISTAKE("Mistake", Mistake, 15..29),
-    BLUNDER("Blunder", Blunder, 0..14);
+    BRILLIANT("Brilliant!!", Brilliant, 95..100, "!!"),
+    GREAT("Great!", Great, 85..94, "!"),
+    BEST("Best", Best, 78..84, "★"),
+    EXCELLENT("Excellent", Excellent, 70..77, "+"),
+    GOOD("Good", Good, 55..69, "="),
+    BOOK("Book", Book, 45..54, "~"),
+    INACCURACY("Inaccuracy", Inaccuracy, 30..44, "?!"),
+    MISTAKE("Mistake", Mistake, 15..29, "?"),
+    BLUNDER("Blunder", Blunder, 0..14, "??");
 
     companion object {
         fun fromScore(score: Int): Rating {
