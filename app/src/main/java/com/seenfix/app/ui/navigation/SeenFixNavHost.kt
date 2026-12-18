@@ -22,19 +22,25 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import com.seenfix.app.ui.screens.detail.AnalysisDetailScreen
 import com.seenfix.app.ui.screens.history.HistoryScreen
 import com.seenfix.app.ui.screens.home.HomeScreen
 import com.seenfix.app.ui.screens.live.LiveScreen
+import com.seenfix.app.ui.screens.manual.ManualAnalysisScreen
 import com.seenfix.app.ui.screens.profile.ProfileScreen
 import com.seenfix.app.ui.theme.Accent
 import com.seenfix.app.ui.theme.Background
 import com.seenfix.app.ui.theme.CardBackground
 import com.seenfix.app.ui.theme.PrimaryText
 import com.seenfix.app.ui.theme.SecondaryText
+import androidx.compose.ui.platform.LocalContext
+import com.seenfix.app.SeenFixApp
 
 data class BottomNavItem(
     val destination: NavDestination,
@@ -45,6 +51,9 @@ data class BottomNavItem(
 @Composable
 fun SeenFixNavHost() {
     val navController = rememberNavController()
+    val context = LocalContext.current
+    val app = context.applicationContext as SeenFixApp
+
     val items = listOf(
         BottomNavItem(NavDestination.Home, Icons.Filled.Home, Icons.Outlined.Home),
         BottomNavItem(NavDestination.Live, Icons.Filled.PlayCircle, Icons.Outlined.PlayCircle),
@@ -52,21 +61,25 @@ fun SeenFixNavHost() {
         BottomNavItem(NavDestination.Profile, Icons.Filled.Person, Icons.Outlined.Person)
     )
 
+    val navBackStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = navBackStackEntry?.destination?.route
+    val showBottomBar = currentRoute in listOf(
+        NavDestination.Home.route,
+        NavDestination.Live.route,
+        NavDestination.History.route,
+        NavDestination.Profile.route
+    )
+
     Scaffold(
         containerColor = Background,
         bottomBar = {
-            val navBackStackEntry by navController.currentBackStackEntryAsState()
+            if (!showBottomBar) return@Scaffold
             val currentDestination = navBackStackEntry?.destination
-
-            NavigationBar(
-                containerColor = CardBackground,
-                contentColor = PrimaryText
-            ) {
+            NavigationBar(containerColor = CardBackground, contentColor = PrimaryText) {
                 items.forEach { item ->
                     val selected = currentDestination?.hierarchy?.any {
                         it.route == item.destination.route
                     } == true
-
                     NavigationBarItem(
                         selected = selected,
                         onClick = {
@@ -106,17 +119,48 @@ fun SeenFixNavHost() {
                 HomeScreen(
                     onStartLiveAnalysis = {
                         navController.navigate(NavDestination.Live.route)
+                    },
+                    onManualAnalysis = {
+                        navController.navigate("manual")
+                    },
+                    onOpenDetail = { r ->
+                        navController.navigate("detail/${r.id}")
                     }
                 )
             }
             composable(NavDestination.Live.route) {
-                LiveScreen()
+                LiveScreen(
+                    onOpenDetail = { r -> navController.navigate("detail/${r.id}") }
+                )
             }
             composable(NavDestination.History.route) {
-                HistoryScreen()
+                HistoryScreen(
+                    onOpenDetail = { r -> navController.navigate("detail/${r.id}") }
+                )
             }
             composable(NavDestination.Profile.route) {
                 ProfileScreen()
+            }
+            composable("manual") {
+                ManualAnalysisScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenDetail = { r -> navController.navigate("detail/${r.id}") }
+                )
+            }
+            composable(
+                route = "detail/{id}",
+                arguments = listOf(navArgument("id") { type = NavType.StringType })
+            ) { entry ->
+                val id = entry.arguments?.getString("id")
+                val result = app.analysisRepository.history.value.find { it.id == id }
+                if (result != null) {
+                    AnalysisDetailScreen(
+                        result = result,
+                        onBack = { navController.popBackStack() }
+                    )
+                } else {
+                    navController.popBackStack()
+                }
             }
         }
     }

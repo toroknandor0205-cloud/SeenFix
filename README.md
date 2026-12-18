@@ -2,35 +2,43 @@
 
 AI-powered messaging analysis Android application.
 
-Analyzes conversations via screen capture + OCR and rates messages with a chess-inspired classification system (Brilliant!! → Blunder).
+Rates messages with a chess-inspired system (**Brilliant!!** → **Blunder**) using live screen capture + OCR or manual paste.
 
-## Requirements
+## Status
 
-- Android 10+ (API 29)
-- Kotlin + Jetpack Compose
-- Package: `com.seenfix.app`
+| Phase | Status |
+|-------|--------|
+| 1 Foundation + CI APK | Done |
+| 2 UI/UX | Done |
+| 3 MediaProjection capture | Done |
+| 4 OCR (ML Kit) | Done |
+| 5 AI engine (local heuristic + provider hooks) | Done |
+| 6 Rating system polish | In progress |
+| 7 History persistence (Room) | Next |
+| 8–9 Polish + release | Pending |
 
-## Build (GitHub Actions)
+## Install APK (no Android Studio)
 
-This project is designed to be built **without Android Studio**.
+1. Open [Actions](https://github.com/toroknandor0205-cloud/SeenFix/actions)
+2. Open the latest **Android CI** run
+3. Download **SeenFix-Android-APK**
+4. Install on your phone (allow unknown sources if needed)
 
-1. Go to **Actions** → **Android CI**
-2. Run workflow (manual `workflow_dispatch` or on push)
-3. Download the **SeenFix-Android-APK** artifact
-4. Install the APK on your device
+## How live analysis works
 
-## Phases
+1. Open SeenFix → **Live** → **Start**
+2. Accept Android’s screen-capture dialog
+3. Grant **Display over other apps** when prompted
+4. Switch to WhatsApp / Messenger / Telegram / etc.
+5. New visible text is OCR’d, analyzed, and shown as a floating rating card
 
-- [x] Phase 1 — Foundation (this commit)
-- [ ] Phase 2 — Complete UI/UX
-- [ ] Phase 3 — MediaProjection screen capture
-- [ ] Phase 4 — OCR + message detection
-- [ ] Phase 5 — AI analysis engine
-- [ ] Phase 6 — Rating system
-- [ ] Phase 7 — History & statistics
-- [ ] Phase 8 — Polish
-- [ ] Phase 9 — Release
+## Privacy
 
-## License
+- Capture only after explicit user consent
+- Frames are processed in memory and discarded
+- History is local; no automatic upload
+- API keys (when configured) are not embedded in the APK
 
-Private / all rights reserved unless otherwise noted.
+## Package
+
+`com.seenfix.app` · Min API 29 · Target API 35
