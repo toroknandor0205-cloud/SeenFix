@@ -34,12 +34,12 @@ class OcrProcessor {
 
                 // Cap memory of seen texts
                 if (seenTexts.size > 150) {
-                    val it = seenTexts.iterator()
-                    repeat(50) {
-                        if (it.hasNext()) {
-                            it.next()
-                            it.remove()
-                        }
+                    val iter = seenTexts.iterator()
+                    var removed = 0
+                    while (iter.hasNext() && removed < 50) {
+                        iter.next()
+                        iter.remove()
+                        removed++
                     }
                 }
 
